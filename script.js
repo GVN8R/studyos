@@ -229,6 +229,69 @@ function closeEditDialog() {
   $("editError").textContent = "";
 }
 
+let estimatingAssignmentId = null;
+const estimatePresets = [15, 30, 45, 60, 90, 120, 180];
+
+function openEstimateDialog(a) {
+  estimatingAssignmentId = a.id;
+  $("estimateAssignmentName").textContent = a.title;
+  const minutes = remainingMinutesOf(a);
+  $("quickEstimate").value = minutes === null
+    ? ""
+    : estimatePresets.includes(minutes) ? String(minutes) : "custom";
+  $("customEstimate").value = minutes !== null && !estimatePresets.includes(minutes)
+    ? String(minutes) : "";
+  $("customEstimateWrap").hidden = $("quickEstimate").value !== "custom";
+  $("estimateError").textContent = "";
+  $("estimateDialog").showModal();
+  if ($( "quickEstimate" ).value === "custom") $("customEstimate").focus();
+  else $("quickEstimate").focus();
+}
+
+function closeEstimateDialog() {
+  $("estimateDialog").close();
+  estimatingAssignmentId = null;
+  $("estimateError").textContent = "";
+}
+
+$("quickEstimate").addEventListener("change", () => {
+  const isCustom = $("quickEstimate").value === "custom";
+  $("customEstimateWrap").hidden = !isCustom;
+  if (isCustom) $("customEstimate").focus();
+});
+
+$("closeEstimate").addEventListener("click", closeEstimateDialog);
+$("cancelEstimate").addEventListener("click", closeEstimateDialog);
+$("estimateDialog").addEventListener("click", event => {
+  if (event.target === $("estimateDialog")) closeEstimateDialog();
+});
+
+$("estimateForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const selected = $("quickEstimate").value;
+  let remainingMinutes = selected === "" ? null
+    : selected === "custom" ? Number($("customEstimate").value)
+    : Number(selected);
+
+  if (selected === "custom" &&
+      (!Number.isInteger(remainingMinutes) || remainingMinutes < 1 || remainingMinutes > 1440)) {
+    $("estimateError").textContent = "Enter a whole number from 1 to 1,440 minutes.";
+    $("customEstimate").focus();
+    return;
+  }
+
+  const assignment = assignments.find(a => a.id === estimatingAssignmentId);
+  if (!assignment) {
+    closeEstimateDialog();
+    return;
+  }
+
+  assignment.remainingMinutes = remainingMinutes;
+  save();
+  closeEstimateDialog();
+  render();
+});
+
 $("closeEdit").addEventListener("click", closeEditDialog);
 $("cancelEdit").addEventListener("click", closeEditDialog);
 
@@ -288,6 +351,10 @@ function render() {
     const startReason = getPriorityReason(firstOpen);
     if (startReason) nextTask.append(node("div", startReason, "meta"));
     nextTask.append(node("div", "Try a 25-minute session, then reassess what you need next.", "meta"));
+    const startEstimateButton = node("button", "Update remaining time", "secondary quick-estimate-button");
+    startEstimateButton.type = "button";
+    startEstimateButton.addEventListener("click", () => openEstimateDialog(firstOpen));
+    nextTask.append(startEstimateButton);
   } else {
     nextTask.append(node("strong", "YOU'RE ALL CAUGHT UP"));
     nextTask.append(node("div", "Add an assignment when you have new work to plan."));
@@ -326,6 +393,11 @@ function render() {
     if (!a.done) {
       const reason = getPriorityReason(a);
       if (reason) content.append(node("div", reason, "meta"));
+      const estimateButton = node("button", remainingMinutesOf(a) === null ? "Set time" : "Edit time", "secondary quick-estimate-button");
+      estimateButton.type = "button";
+      estimateButton.setAttribute("aria-label", (remainingMinutesOf(a) === null ? "Set" : "Edit") + " remaining time for " + a.title);
+      estimateButton.addEventListener("click", () => openEstimateDialog(a));
+      content.append(estimateButton);
     }
 
     const actions = node("div", "", "item-actions");
