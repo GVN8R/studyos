@@ -322,8 +322,15 @@ $("editForm").addEventListener("submit", event => {
   const course = $("editCourse").value.trim();
   const date = $("editDeadline").value;
   const priority = $("editPriority").value;
-  const remainingMinutes = $("editRemainingTime").value === ""
-    ? null : Number($("editRemainingTime").value);
+  const estimateInput = $("editRemainingTime").value.trim();
+  const remainingMinutes = estimateInput === "" ? null : Number(estimateInput);
+
+  if (estimateInput !== "" &&
+      (!Number.isInteger(remainingMinutes) || remainingMinutes < 1 || remainingMinutes > 1440)) {
+    $("editError").textContent = "Enter a whole number from 1 to 1,440 minutes, or leave it blank.";
+    $("editRemainingTime").focus();
+    return;
+  }
 
   if (!title || !course) {
     $("editError").textContent = "Assignment name and course cannot be blank.";
