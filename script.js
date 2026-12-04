@@ -230,7 +230,22 @@ function closeEditDialog() {
 }
 
 let estimatingAssignmentId = null;
+let saveNoticeTimer = null;
 const estimatePresets = [15, 30, 45, 60, 90, 120, 180];
+
+function showSaveNotice(message) {
+  const notice = $("saveNotice");
+  if (!notice) return;
+  notice.textContent = message;
+  notice.hidden = false;
+  notice.classList.add("is-visible");
+  if (saveNoticeTimer) clearTimeout(saveNoticeTimer);
+  saveNoticeTimer = setTimeout(() => {
+    notice.classList.remove("is-visible");
+    notice.hidden = true;
+    saveNoticeTimer = null;
+  }, 3500);
+}
 
 function openEstimateDialog(a) {
   estimatingAssignmentId = a.id;
@@ -288,8 +303,10 @@ $("estimateForm").addEventListener("submit", event => {
 
   assignment.remainingMinutes = remainingMinutes;
   save();
+  const savedAssignmentTitle = assignment.title;
   closeEstimateDialog();
   render();
+  showSaveNotice(`Estimate saved for ${savedAssignmentTitle}.`);
 });
 
 $("closeEdit").addEventListener("click", closeEditDialog);
@@ -351,7 +368,7 @@ function render() {
     const startReason = getPriorityReason(firstOpen);
     if (startReason) nextTask.append(node("div", startReason, "meta"));
     nextTask.append(node("div", "Try a 25-minute session, then reassess what you need next.", "meta"));
-    const startEstimateButton = node("button", "Update remaining time", "secondary quick-estimate-button");
+    const startEstimateButton = node("button", "Quick edit time estimate", "quick-estimate-button");
     startEstimateButton.type = "button";
     startEstimateButton.addEventListener("click", () => openEstimateDialog(firstOpen));
     nextTask.append(startEstimateButton);
@@ -393,9 +410,9 @@ function render() {
     if (!a.done) {
       const reason = getPriorityReason(a);
       if (reason) content.append(node("div", reason, "meta"));
-      const estimateButton = node("button", remainingMinutesOf(a) === null ? "Set time" : "Edit time", "secondary quick-estimate-button");
+      const estimateButton = node("button", remainingMinutesOf(a) === null ? "Set time estimate" : "Quick edit time", "quick-estimate-button");
       estimateButton.type = "button";
-      estimateButton.setAttribute("aria-label", (remainingMinutesOf(a) === null ? "Set" : "Edit") + " remaining time for " + a.title);
+      estimateButton.setAttribute("aria-label", (remainingMinutesOf(a) === null ? "Set" : "Quick edit") + " remaining time estimate for " + a.title);
       estimateButton.addEventListener("click", () => openEstimateDialog(a));
       content.append(estimateButton);
     }

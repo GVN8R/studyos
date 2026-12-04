@@ -9,7 +9,7 @@
 <body>
   <header>
     <div class="logo">Study<span>OS</span></div>
-    <small>Your semester, organized.</small>
+    <small>Your semester, organized. · V3.7</small>
   </header>
 
   <main>
@@ -52,6 +52,7 @@
         <h2>Assignments</h2>
         <p class="section-help">Add your work, choose its importance, then use the suggested order to decide what to tackle first.</p>
         <div id="nextTask" class="next-task" aria-live="polite"></div>
+        <p class="quick-edit-guidance">Quick Edit lets you change an assignment’s remaining time directly, without opening the full assignment editor.</p>
         <form id="assignmentForm">
           <label for="task">Assignment name</label>
           <input id="task" maxlength="100" placeholder="e.g. Calculus problem set" required>
@@ -194,7 +195,8 @@
     </form>
   </dialog>
 
-  <footer>StudyOS · Your work is saved in this browser.</footer>
+  <div id="saveNotice" class="save-notice" role="status" aria-live="polite" hidden></div>
+  <footer>StudyOS V3.7 · Your work is saved in this browser.</footer>
   <script src="script.js"></script>
 </body>
 </html>

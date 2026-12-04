@@ -1,14 +1,20 @@
-# StudyOS V3.5
+# StudyOS V3.7
 
-## What's new
-- Added an optional estimated-time-remaining field to assignment creation and editing.
-- Start Here now ranks unfinished assignments using deadline urgency, priority, and estimated remaining effort.
+## What's new in V3.7
+- Made Quick Estimate Editor actions more explicit and visually easier to identify on assignment cards and in Start Here.
+- Added brief guidance explaining that remaining time can be edited directly without opening the full assignment editor.
+- Added an accessible save confirmation after a quick estimate is saved.
+- Preserved the existing Start Here scoring logic while investigating student feedback about recommendation quality.
+
+## Existing functionality retained
+- Optional estimated-time-remaining field on assignment creation and editing.
+- Start Here ranks unfinished assignments using deadline urgency, priority, and estimated remaining effort.
 - Start Here explains the recommendation with the deadline, priority (when High or Low), and time estimate.
 - Changing an assignment's time estimate marks the Daily Check-in plan as changed.
 - Existing assignments without estimates remain valid and are treated neutrally until edited.
 
 ## Data compatibility
-V3.5 preserves the existing localStorage keys:
+V3.7 preserves the existing localStorage keys:
 - `studyos-assignments`
 - `studyos-sessions`
 - `studyos-checkin-date`
@@ -24,13 +30,17 @@ The new `remainingMinutes` property is added to assignments. Existing assignment
 4. Open the deployed site and test with a few sample assignments.
 
 ## Suggested manual checks
-1. Add an assignment with a due date tomorrow and a 60-minute estimate.
-2. Add a High-priority assignment due four days from now with a 15-minute estimate. The assignment due tomorrow should rank first.
-3. Give two assignments the same due date and priority, but different estimates. The shorter estimate should receive a modest preference.
-4. Edit an assignment's estimate and confirm Daily Check-in changes to `Plan changed` if today's plan was already reviewed.
-5. Confirm older assignments with no estimate still display and sort normally.
-6. Mark an assignment complete and confirm it no longer appears in Start Here.
-7. Confirm assignments and study sessions remain after refreshing the page.
+1. Confirm the Quick Edit action is easy to identify on an assignment card and in Start Here.
+2. Change an estimate using Quick Edit and confirm a visible “Estimate saved” confirmation appears.
+3. Confirm the updated estimate remains visible after refreshing the page.
+4. Confirm the full assignment editor still works independently of Quick Edit.
+5. Confirm a completed assignment is never selected for Start Here.
+6. Add an assignment with a due date tomorrow and a 60-minute estimate.
+7. Add a High-priority assignment due four days from now with a 15-minute estimate. Compare its recommendation with an assignment due tomorrow.
+8. Give two assignments the same due date and priority, but different estimates. The shorter estimate should receive a modest preference.
+9. Edit an assignment's estimate and confirm Daily Check-in changes to `Plan changed` if today's plan was already reviewed.
+10. Confirm older assignments with no estimate still display and sort normally.
+11. Confirm assignments and study sessions remain after refreshing the page.
 
 ## Important
 The estimate represents the work still remaining, not the original total assignment length. Update it as progress is made. Difficulty and progress are not tracked as separate fields in this version; students can reflect both in the remaining-time estimate.
