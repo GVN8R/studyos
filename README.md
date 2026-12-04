@@ -1,10 +1,11 @@
-# StudyOS V3.7
+# StudyOS V3.7.1
 
-## What's new in V3.7
+## What's new in V3.7.1
 - Made Quick Estimate Editor actions more explicit and visually easier to identify on assignment cards and in Start Here.
 - Added brief guidance explaining that remaining time can be edited directly without opening the full assignment editor.
 - Added an accessible save confirmation after a quick estimate is saved.
 - Preserved the existing Start Here scoring logic while investigating student feedback about recommendation quality.
+- Updated the regular assignment editor to preserve custom remaining-time estimates (1–1,440 minutes), not only preset values.
 
 ## Existing functionality retained
 - Optional estimated-time-remaining field on assignment creation and editing.
@@ -14,7 +15,7 @@
 - Existing assignments without estimates remain valid and are treated neutrally until edited.
 
 ## Data compatibility
-V3.7 preserves the existing localStorage keys:
+V3.7.1 preserves the existing localStorage keys:
 - `studyos-assignments`
 - `studyos-sessions`
 - `studyos-checkin-date`
