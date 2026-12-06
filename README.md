@@ -56,3 +56,16 @@ The recommendation weights are an initial, transparent experiment—not a guaran
 - Assignments without remaining-time estimates are identified so the workload total is not presented as complete.
 - A potential shortfall or remaining capacity is shown only after all seven availability values and all relevant assignment estimates are present.
 - Availability values accept 0–24 hours in half-hour increments and are saved automatically.
+
+## V3.8 manual checks before release
+1. Confirm all seven dates appear in order, starting with today.
+2. Enter 2 hours for each day and refresh; confirm the values persist.
+3. Change one day to 0 hours and confirm zero is counted as an entered value.
+4. Clear one day; confirm the comparison returns to an incomplete state.
+5. Add an unfinished assignment due within seven days with a 60-minute estimate; confirm workload increases by one hour.
+6. Add an overdue unfinished assignment with an estimate; confirm it is included.
+7. Add an assignment due after the seven-day window; confirm it is excluded.
+8. Mark an in-window assignment complete; confirm its workload is excluded.
+9. Leave an in-window assignment without an estimate; confirm the interface warns that the workload total is incomplete and does not show a shortfall/capacity result.
+10. Complete all seven availability entries and all relevant assignment estimates; confirm the shortfall or remaining-capacity calculation.
+11. Confirm existing assignments, study sessions, check-in status, and custom estimates still work after refresh.
