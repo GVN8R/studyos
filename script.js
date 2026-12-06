@@ -28,7 +28,7 @@ function readAvailability() {
     const saved = JSON.parse(localStorage.getItem("studyos-availability") || "{}");
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
     return Object.fromEntries(Object.entries(saved).filter(([date, hours]) =>
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(date) &&
       Number.isFinite(hours) && hours >= 0 && hours <= 24
     ));
   } catch {
