@@ -249,3 +249,35 @@ footer { text-align: center; padding: 30px 15px; color: var(--muted); font-size:
 }
 .estimate-dialog #customEstimateWrap[hidden] { display: none; }
 .estimate-dialog > form > .meta { margin: -8px 0 4px; }
+
+
+/* V3.8 workload and availability */
+.workload-panel { margin: 0 0 20px; }
+.workload-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.workload-heading h2 { margin: 0; }
+.workload-period { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.availability-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.availability-day { display: grid; gap: 6px; min-width: 0; }
+.availability-day label { color: var(--muted); font-size: 12px; }
+.availability-day input { min-width: 0; padding: 9px 7px; }
+.workload-summary { border-top: 1px solid var(--border); padding-top: 14px; }
+.workload-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.workload-metric {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 12px; border: 1px solid var(--border); border-radius: 10px;
+}
+.workload-metric span { color: var(--muted); font-size: 12px; }
+.workload-metric strong { font-size: 22px; }
+.workload-note, .workload-result { margin: 10px 0 0; font-size: 13px; }
+.workload-result { font-weight: 750; }
+.workload-result.is-shortfall { color: #b42318; }
+.workload-result.is-capacity { color: var(--green); }
+@media(max-width:700px) {
+  .availability-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workload-heading { align-items: flex-start; }
+}
