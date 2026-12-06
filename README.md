@@ -47,3 +47,12 @@ The new `remainingMinutes` property is added to assignments. Existing assignment
 The estimate represents the work still remaining, not the original total assignment length. Update it as progress is made. Difficulty and progress are not tracked as separate fields in this version; students can reflect both in the remaining-time estimate.
 
 The recommendation weights are an initial, transparent experiment—not a guarantee that every recommendation will match every student's judgment. Validate with testers before making further changes.
+
+
+## V3.8 — Workload vs. available time (in development)
+- Students can enter available study hours for each of the next seven days.
+- Availability is stored separately under `studyos-availability`; existing assignment, session, and check-in data is unchanged.
+- The comparison includes unfinished overdue assignments and assignments due within the seven-day window.
+- Assignments without remaining-time estimates are identified so the workload total is not presented as complete.
+- A potential shortfall or remaining capacity is shown only after all seven availability values and all relevant assignment estimates are present.
+- Availability values accept 0–24 hours in half-hour increments and are saved automatically.
