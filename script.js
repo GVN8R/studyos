@@ -184,7 +184,7 @@ function renderAvailabilityDays() {
     const applyLabel = node("label", "Apply", "availability-apply-label");
     const applyCheckbox = document.createElement("input");
     applyCheckbox.type = "checkbox";
-    applyCheckbox.checked = true;
+    applyCheckbox.checked = !Object.prototype.hasOwnProperty.call(availability, date);
     applyCheckbox.dataset.applyDate = date;
     applyCheckbox.id = "apply-availability-" + date;
     applyLabel.htmlFor = applyCheckbox.id;
