@@ -1,6 +1,10 @@
-# StudyOS V3.7.1
+# StudyOS — V3.8 (development)
 
-## What's new in V3.7.1
+This branch contains the V3.8 workload-versus-available-time feature, currently under development and testing. V3.7.1 release notes are retained below for reference.
+
+## V3.7.1 release notes
+
+### What's new in V3.7.1
 - Made Quick Estimate Editor actions more explicit and visually easier to identify on assignment cards and in Start Here.
 - Added brief guidance explaining that remaining time can be edited directly without opening the full assignment editor.
 - Added an accessible save confirmation after a quick estimate is saved.
