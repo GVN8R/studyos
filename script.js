@@ -213,10 +213,10 @@ function renderAvailabilitySummary() {
 
   const metrics = node("div", "", "workload-metrics");
   const workloadMetric = node("div", "", "workload-metric");
-  workloadMetric.append(node("span", "Estimated workload"));
+  workloadMetric.append(node("span", unestimatedCount > 0 ? "Known estimated workload" : "Estimated workload"));
   workloadMetric.append(node("strong", workloadHours.toFixed(1) + " hrs"));
   const availabilityMetric = node("div", "", "workload-metric");
-  availabilityMetric.append(node("span", enteredDates.length === 7 ? "Available time" : "Availability entered"));
+  availabilityMetric.append(node("span", enteredDates.length === 7 ? "Available study time" : "Availability entered"));
   availabilityMetric.append(node("strong", enteredDates.length === 7
     ? availableHours.toFixed(1) + " hrs"
     : enteredDates.length + " of 7 days"));
