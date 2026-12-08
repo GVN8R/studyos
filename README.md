@@ -1,6 +1,10 @@
-# StudyOS V3.7.1
+# StudyOS — V3.8 (development)
 
-## What's new in V3.7.1
+This branch contains the V3.8 workload-versus-available-time feature, currently under development and testing. V3.7.1 release notes are retained below for reference.
+
+## V3.7.1 release notes
+
+### What's new in V3.7.1
 - Made Quick Estimate Editor actions more explicit and visually easier to identify on assignment cards and in Start Here.
 - Added brief guidance explaining that remaining time can be edited directly without opening the full assignment editor.
 - Added an accessible save confirmation after a quick estimate is saved.
@@ -47,3 +51,25 @@ The new `remainingMinutes` property is added to assignments. Existing assignment
 The estimate represents the work still remaining, not the original total assignment length. Update it as progress is made. Difficulty and progress are not tracked as separate fields in this version; students can reflect both in the remaining-time estimate.
 
 The recommendation weights are an initial, transparent experiment—not a guarantee that every recommendation will match every student's judgment. Validate with testers before making further changes.
+
+
+## V3.8 — Workload vs. available time (in development)
+- Students can enter available study hours for each of the next seven days.
+- Availability is stored separately under `studyos-availability`; existing assignment, session, and check-in data is unchanged.
+- The comparison includes unfinished overdue assignments and assignments due within the seven-day window.
+- Assignments without remaining-time estimates are identified so the workload total is not presented as complete.
+- A potential shortfall or remaining capacity is shown only after all seven availability values and all relevant assignment estimates are present.
+- Availability values accept 0–24 hours in half-hour increments and are saved automatically.
+
+## V3.8 manual checks before release
+1. Confirm all seven dates appear in order, starting with today.
+2. Enter 2 hours for each day and refresh; confirm the values persist.
+3. Change one day to 0 hours and confirm zero is counted as an entered value.
+4. Clear one day; confirm the comparison returns to an incomplete state.
+5. Add an unfinished assignment due within seven days with a 60-minute estimate; confirm workload increases by one hour.
+6. Add an overdue unfinished assignment with an estimate; confirm it is included.
+7. Add an assignment due after the seven-day window; confirm it is excluded.
+8. Mark an in-window assignment complete; confirm its workload is excluded.
+9. Leave an in-window assignment without an estimate; confirm the interface warns that the workload total is incomplete and does not show a shortfall/capacity result.
+10. Complete all seven availability entries and all relevant assignment estimates; confirm the shortfall or remaining-capacity calculation.
+11. Confirm existing assignments, study sessions, check-in status, and custom estimates still work after refresh.

@@ -23,6 +23,22 @@ const read = key => {
   }
 };
 
+function readAvailability() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("studyos-availability") || "{}");
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+    return Object.fromEntries(Object.entries(saved).filter(([date, hours]) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+      Number.isFinite(hours) && hours >= 0 && hours <= 24
+    ));
+  } catch {
+    return {};
+  }
+}
+
+const availabilityStorageKey = "studyos-availability";
+let availability = readAvailability();
+
 let assignments = read("studyos-assignments").map(a => ({
   ...a,
   priority: ["high", "normal", "low"].includes(a.priority) ? a.priority : "normal"
@@ -137,6 +153,107 @@ function daysUntil(date) {
   const start = new Date(todayKey + "T00:00:00");
   const due = new Date(date + "T00:00:00");
   return Math.round((due - start) / 86400000);
+}
+
+function getAvailabilityDates() {
+  return Array.from({ length: 7 }, (_, offset) => {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    return localDate(date);
+  });
+}
+
+function renderAvailabilityDays() {
+  const container = $("availabilityDays");
+  container.replaceChildren();
+
+  getAvailabilityDates().forEach(date => {
+    const labelText = new Date(date + "T12:00:00").toLocaleDateString(
+      undefined, { weekday: "short", month: "short", day: "numeric" }
+    );
+    const row = node("div", "", "availability-day");
+    const label = node("label", labelText);
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = "24";
+    input.step = "0.5";
+    input.inputMode = "decimal";
+    input.placeholder = "Hours";
+    input.value = Object.prototype.hasOwnProperty.call(availability, date)
+      ? String(availability[date]) : "";
+    input.dataset.date = date;
+    input.setAttribute("aria-label", "Available study hours on " + labelText);
+    label.htmlFor = "availability-" + date;
+    input.id = "availability-" + date;
+    row.append(label, input);
+    container.append(row);
+  });
+
+  renderAvailabilitySummary();
+}
+
+function renderAvailabilitySummary() {
+  const summary = $("workloadSummary");
+  if (!summary) return;
+  summary.replaceChildren();
+
+  const dates = getAvailabilityDates();
+  const enteredDates = dates.filter(date =>
+    Object.prototype.hasOwnProperty.call(availability, date)
+  );
+  const availableHours = enteredDates.reduce((total, date) => total + availability[date], 0);
+  const endDate = dates[dates.length - 1];
+  const relevantAssignments = assignments.filter(a => !a.done && a.date <= endDate);
+  const estimatedAssignments = relevantAssignments.filter(a => remainingMinutesOf(a) !== null);
+  const unestimatedCount = relevantAssignments.length - estimatedAssignments.length;
+  const workloadHours = estimatedAssignments.reduce(
+    (total, a) => total + remainingMinutesOf(a), 0
+  ) / 60;
+
+  const metrics = node("div", "", "workload-metrics");
+  const workloadMetric = node("div", "", "workload-metric");
+  workloadMetric.append(node("span", unestimatedCount > 0 ? "Known estimated workload" : "Estimated workload"));
+  workloadMetric.append(node("strong", workloadHours.toFixed(1) + " hrs"));
+  const availabilityMetric = node("div", "", "workload-metric");
+  availabilityMetric.append(node("span", enteredDates.length === 7 ? "Available study time" : "Availability entered"));
+  availabilityMetric.append(node("strong", enteredDates.length === 7
+    ? availableHours.toFixed(1) + " hrs"
+    : enteredDates.length + " of 7 days"));
+  metrics.append(workloadMetric, availabilityMetric);
+  summary.append(metrics);
+
+  if (enteredDates.length < 7) {
+    summary.append(node("p",
+      "Enter availability for all seven days to complete the comparison.",
+      "workload-note"
+    ));
+  }
+  if (unestimatedCount > 0) {
+    summary.append(node("p",
+      unestimatedCount + " unfinished assignment" + (unestimatedCount === 1 ? " is" : "s are") +
+      " due in this period without a time estimate. Add estimates for a complete workload total.",
+      "workload-note"
+    ));
+  }
+  if (enteredDates.length === 7 && unestimatedCount === 0) {
+    const difference = workloadHours - availableHours;
+    if (difference > 0) {
+      summary.append(node("p",
+        "Potential shortfall: " + difference.toFixed(1) + " hours.",
+        "workload-result is-shortfall"
+      ));
+    } else {
+      summary.append(node("p",
+        "Estimated capacity remaining: " + Math.abs(difference).toFixed(1) + " hours.",
+        "workload-result is-capacity"
+      ));
+    }
+  }
+  summary.append(node("p",
+    "The comparison is an estimate. Update assignment estimates and daily availability when plans change.",
+    "meta"
+  ));
 }
 
 function isValidDateString(value) {
@@ -468,6 +585,7 @@ function render() {
     sessionList.append(box);
   });
 
+  renderAvailabilitySummary();
   renderCheckin();
 }
 
@@ -557,4 +675,29 @@ $("completeCheckin").addEventListener("click", () => {
   renderCheckin();
 });
 
+$("availabilityDays").addEventListener("change", event => {
+  const input = event.target;
+  if (!input.matches("input[data-date]")) return;
+
+  const date = input.dataset.date;
+  if (input.value === "") {
+    delete availability[date];
+  } else {
+    const hours = Number(input.value);
+    if (!Number.isFinite(hours) || hours < 0 || hours > 24 || hours * 2 % 1 !== 0) {
+      input.setCustomValidity("Enter a value from 0 to 24 in half-hour increments.");
+      input.reportValidity();
+      input.value = Object.prototype.hasOwnProperty.call(availability, date)
+        ? String(availability[date]) : "";
+      input.setCustomValidity("");
+      return;
+    }
+    availability[date] = hours;
+  }
+
+  localStorage.setItem(availabilityStorageKey, JSON.stringify(availability));
+  renderAvailabilitySummary();
+});
+
+renderAvailabilityDays();
 render();

@@ -9,7 +9,7 @@
 <body>
   <header>
     <div class="logo">Study<span>OS</span></div>
-    <small>Your semester, organized. · V3.7.1</small>
+    <small>Your semester, organized. · V3.8 (development)</small>
   </header>
 
   <main>
@@ -45,6 +45,19 @@
         <button type="button" id="completeCheckin" class="secondary">I've reviewed today's plan</button>
       </div>
       <p id="checkinMessage" class="checkin-message" aria-live="polite">A quick look at your next step can make it easier to get started.</p>
+    </section>
+
+    <section class="card workload-panel" aria-labelledby="workloadHeading">
+      <div class="workload-heading">
+        <div>
+          <p class="eyebrow">WORKLOAD PLANNING</p>
+          <h2 id="workloadHeading">Workload vs. available time</h2>
+        </div>
+        <span class="workload-period">Next 7 days</span>
+      </div>
+      <p class="section-help">Enter how much time you can realistically study each day. StudyOS compares it with unfinished assignments due during this period, including overdue work.</p>
+      <div id="availabilityDays" class="availability-days"></div>
+      <div id="workloadSummary" class="workload-summary" aria-live="polite"></div>
     </section>
 
     <div class="layout">
@@ -187,7 +200,7 @@
   </dialog>
 
   <div id="saveNotice" class="save-notice" role="status" aria-live="polite" hidden></div>
-  <footer>StudyOS V3.7.1 · Your work is saved in this browser.</footer>
+  <footer>StudyOS V3.8 (development) · Your work is saved in this browser.</footer>
   <script src="script.js"></script>
 </body>
 </html>
