@@ -9,7 +9,7 @@
 <body>
   <header>
     <div class="logo">Study<span>OS</span></div>
-    <small>Your semester, organized. · V3.8 (development)</small>
+    <small>Your semester, organized. · V3.9 (development)</small>
   </header>
 
   <main>
@@ -55,7 +55,18 @@
         </div>
         <span class="workload-period">Next 7 days</span>
       </div>
-      <p class="section-help">Enter how much time you can realistically study each day. StudyOS compares it with unfinished assignments due during this period, including overdue work.</p>
+      <p class="section-help">Set a typical amount of study time, apply it to selected days, and adjust individual days whenever your schedule differs.</p>
+      <div class="availability-quick-set">
+        <div class="availability-quick-controls">
+          <div>
+            <label for="typicalAvailabilityHours">Typical hours per day</label>
+            <input id="typicalAvailabilityHours" type="number" min="0" max="24" step="0.5" inputmode="decimal" placeholder="e.g. 2">
+          </div>
+          <button type="button" id="applyTypicalAvailability">Apply to selected days</button>
+        </div>
+        <p class="availability-quick-help">Choose which days to update below. You can still edit any day's hours individually.</p>
+        <p id="availabilityQuickMessage" class="availability-quick-message" role="status" aria-live="polite"></p>
+      </div>
       <div id="availabilityDays" class="availability-days"></div>
       <div id="workloadSummary" class="workload-summary" aria-live="polite"></div>
     </section>
@@ -200,7 +211,7 @@
   </dialog>
 
   <div id="saveNotice" class="save-notice" role="status" aria-live="polite" hidden></div>
-  <footer>StudyOS V3.8 (development) · Your work is saved in this browser.</footer>
+  <footer>StudyOS V3.9 (development) · Your work is saved in this browser.</footer>
   <script src="script.js"></script>
 </body>
 </html>

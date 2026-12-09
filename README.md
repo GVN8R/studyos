@@ -1,6 +1,6 @@
-# StudyOS — V3.8 (development)
+# StudyOS — V3.9 (development)
 
-This branch contains the V3.8 workload-versus-available-time feature, currently under development and testing. V3.7.1 release notes are retained below for reference.
+This branch builds on the V3.8 workload-versus-available-time feature with faster daily availability entry. V3.7.1 release notes are retained below for reference.
 
 ## V3.7.1 release notes
 
@@ -73,3 +73,23 @@ The recommendation weights are an initial, transparent experiment—not a guaran
 9. Leave an in-window assignment without an estimate; confirm the interface warns that the workload total is incomplete and does not show a shortfall/capacity result.
 10. Complete all seven availability entries and all relevant assignment estimates; confirm the shortfall or remaining-capacity calculation.
 11. Confirm existing assignments, study sessions, check-in status, and custom estimates still work after refresh.
+
+
+## V3.9 — Faster availability entry (in development)
+- Students can save a typical daily availability value from 0 to 24 hours in half-hour increments.
+- Students can apply that value to selected days in the rolling seven-day window.
+- Each day's availability remains individually editable.
+- Existing availability remains stored under `studyos-availability`; the typical value is stored separately under `studyos-availability-typical-hours`.
+- Existing assignments, study sessions, check-ins, and availability values are not reset or migrated.
+- The weekly availability total and V3.8 workload comparison continue to use the seven individual daily values.
+
+## V3.9 manual checks before release
+1. Confirm the existing seven daily availability values remain visible after updating to V3.9.
+2. Enter a typical value and apply it to all seven selected days; confirm each day updates and the weekly total recalculates.
+3. Unselect two days, apply a typical value, and confirm only the selected five days change.
+4. Change one day's value manually and confirm the other days remain unchanged.
+5. Confirm zero is accepted as a valid typical value.
+6. Confirm blank, negative, greater-than-24, and non-half-hour values are rejected.
+7. Refresh and confirm both daily values and the saved typical value persist.
+8. Confirm the workload comparison still handles incomplete availability, missing assignment estimates, overdue assignments, completed assignments, and assignments outside the seven-day window.
+9. Confirm existing assignments, custom estimates, study sessions, and Daily Check-in still work.

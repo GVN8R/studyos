@@ -37,6 +37,13 @@ function readAvailability() {
 }
 
 const availabilityStorageKey = "studyos-availability";
+const typicalAvailabilityStorageKey = "studyos-availability-typical-hours";
+const savedTypicalAvailability = localStorage.getItem(typicalAvailabilityStorageKey);
+let typicalAvailabilityHours = savedTypicalAvailability !== null &&
+  savedTypicalAvailability !== "" && Number.isFinite(Number(savedTypicalAvailability)) &&
+  Number(savedTypicalAvailability) >= 0 && Number(savedTypicalAvailability) <= 24 &&
+  Number(savedTypicalAvailability) * 2 % 1 === 0
+    ? Number(savedTypicalAvailability) : "";
 let availability = readAvailability();
 
 let assignments = read("studyos-assignments").map(a => ({
@@ -172,7 +179,17 @@ function renderAvailabilityDays() {
       undefined, { weekday: "short", month: "short", day: "numeric" }
     );
     const row = node("div", "", "availability-day");
-    const label = node("label", labelText);
+    const dayControls = node("div", "", "availability-day-controls");
+    const label = node("label", labelText, "availability-date-label");
+    const applyLabel = node("label", "Apply", "availability-apply-label");
+    const applyCheckbox = document.createElement("input");
+    applyCheckbox.type = "checkbox";
+    applyCheckbox.checked = !Object.prototype.hasOwnProperty.call(availability, date);
+    applyCheckbox.dataset.applyDate = date;
+    applyCheckbox.id = "apply-availability-" + date;
+    applyLabel.htmlFor = applyCheckbox.id;
+    applyLabel.prepend(applyCheckbox);
+    dayControls.append(label, applyLabel);
     const input = document.createElement("input");
     input.type = "number";
     input.min = "0";
@@ -186,10 +203,12 @@ function renderAvailabilityDays() {
     input.setAttribute("aria-label", "Available study hours on " + labelText);
     label.htmlFor = "availability-" + date;
     input.id = "availability-" + date;
-    row.append(label, input);
+    row.append(dayControls, input);
     container.append(row);
   });
 
+  $("typicalAvailabilityHours").value = typicalAvailabilityHours === ""
+    ? "" : String(typicalAvailabilityHours);
   renderAvailabilitySummary();
 }
 
@@ -673,6 +692,56 @@ $("completeCheckin").addEventListener("click", () => {
     signature: getPlanSignature()
   }));
   renderCheckin();
+});
+
+$("typicalAvailabilityHours").addEventListener("change", () => {
+  const input = $("typicalAvailabilityHours");
+  if (input.value === "") {
+    typicalAvailabilityHours = "";
+    localStorage.removeItem(typicalAvailabilityStorageKey);
+    return;
+  }
+  const hours = Number(input.value);
+  if (!Number.isFinite(hours) || hours < 0 || hours > 24 || hours * 2 % 1 !== 0) {
+    input.setCustomValidity("Enter a value from 0 to 24 in half-hour increments.");
+    input.reportValidity();
+    input.value = typicalAvailabilityHours === "" ? "" : String(typicalAvailabilityHours);
+    input.setCustomValidity("");
+    return;
+  }
+  typicalAvailabilityHours = hours;
+  localStorage.setItem(typicalAvailabilityStorageKey, String(hours));
+});
+
+$("applyTypicalAvailability").addEventListener("click", () => {
+  const input = $("typicalAvailabilityHours");
+  const hours = Number(input.value);
+  if (input.value === "" || !Number.isFinite(hours) ||
+      hours < 0 || hours > 24 || hours * 2 % 1 !== 0) {
+    input.setCustomValidity("Enter a value from 0 to 24 in half-hour increments.");
+    input.reportValidity();
+    input.focus();
+    input.setCustomValidity("");
+    return;
+  }
+
+  const selectedDays = [...$("availabilityDays").querySelectorAll("input[data-apply-date]:checked")];
+  if (!selectedDays.length) {
+    $("availabilityQuickMessage").textContent = "Select at least one day to update.";
+    return;
+  }
+
+  typicalAvailabilityHours = hours;
+  localStorage.setItem(typicalAvailabilityStorageKey, String(hours));
+  selectedDays.forEach(checkbox => {
+    availability[checkbox.dataset.applyDate] = hours;
+  });
+  localStorage.setItem(availabilityStorageKey, JSON.stringify(availability));
+  renderAvailabilityDays();
+  $("availabilityQuickMessage").textContent =
+    "Applied " + hours + " hour" + (hours === 1 ? "" : "s") +
+    " to " + selectedDays.length + " selected day" + (selectedDays.length === 1 ? "" : "s") + ".";
+  renderAvailabilitySummary();
 });
 
 $("availabilityDays").addEventListener("change", event => {
