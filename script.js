@@ -597,7 +597,6 @@ function getStudyRecommendations() {
         reason: "StudyOS can compare session duration with daily availability, but sessions aren't linked to individual assignments."
       });
     } else {
-      const scheduledDates = dates.filter(date => (plannedHoursByDate[date] || 0) > 0);
       const openDays = dates.filter(date =>
         availability[date] >= 0.5 && (plannedHoursByDate[date] || 0) === 0
       );
@@ -638,7 +637,8 @@ function getStudyRecommendations() {
       const hasScheduleConflict = dates.some(date =>
         (plannedHoursByDate[date] || 0) > availability[date] + 0.001
       );
-      if (!hasScheduleConflict && largeAssignments.length === 0) {
+      if (!hasScheduleConflict && largeAssignments.length === 0 &&
+          !recommendations.some(item => item.type === "suggestion")) {
         recommendations.push({
           type: "positive",
           title: "Your current plan appears to fit",
