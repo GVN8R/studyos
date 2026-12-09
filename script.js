@@ -929,6 +929,7 @@ $("applyTypicalAvailability").addEventListener("click", () => {
     "Applied " + hours + " hour" + (hours === 1 ? "" : "s") +
     " to " + selectedDays.length + " selected day" + (selectedDays.length === 1 ? "" : "s") + ".";
   renderAvailabilitySummary();
+  renderStudyRecommendations();
 });
 
 $("availabilityDays").addEventListener("change", event => {
@@ -953,6 +954,7 @@ $("availabilityDays").addEventListener("change", event => {
 
   localStorage.setItem(availabilityStorageKey, JSON.stringify(availability));
   renderAvailabilitySummary();
+  renderStudyRecommendations();
 });
 
 renderAvailabilityDays();
