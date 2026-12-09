@@ -489,6 +489,192 @@ $("editForm").addEventListener("submit", event => {
   render();
 });
 
+
+function getStudyRecommendations() {
+  const recommendations = [];
+  const dates = getAvailabilityDates();
+  const endDate = dates[dates.length - 1];
+  const openAssignments = assignments.filter(a => !a.done && isValidDateString(a.date));
+  const relevantAssignments = openAssignments.filter(a => a.date <= endDate);
+  const missingEstimates = relevantAssignments.filter(a => remainingMinutesOf(a) === null);
+  const enteredDates = dates.filter(date =>
+    Object.prototype.hasOwnProperty.call(availability, date)
+  );
+  const availabilityComplete = enteredDates.length === 7;
+  const estimatesComplete = missingEstimates.length === 0;
+  const availableHours = enteredDates.reduce((total, date) => total + availability[date], 0);
+  const workloadHours = relevantAssignments.reduce(
+    (total, assignment) => total + (remainingMinutesOf(assignment) || 0), 0
+  ) / 60;
+
+  if (!openAssignments.length) {
+    return [{
+      type: "positive",
+      title: "You're all caught up",
+      message: "There are no unfinished assignments to plan right now.",
+      reason: "Add an assignment when new work comes in."
+    }];
+  }
+
+  if (relevantAssignments.length === 0) {
+    recommendations.push({
+      type: "positive",
+      title: "No assignments due in the next seven days",
+      message: "Your current open assignments are outside this planning window.",
+      reason: "Keep an eye on their deadlines as they get closer."
+    });
+  }
+
+  if (missingEstimates.length > 0) {
+    const names = missingEstimates.slice(0, 2).map(a => a.title).join(" and ");
+    const more = missingEstimates.length > 2 ? " and " + (missingEstimates.length - 2) + " more" : "";
+    recommendations.push({
+      type: "notice",
+      title: "Add missing time estimates",
+      message: names + more + " " +
+        (missingEstimates.length === 1 ? "needs" : "need") +
+        " a remaining-time estimate before StudyOS can compare the full workload with your availability.",
+      reason: "An incomplete estimate could make the workload look smaller than it is."
+    });
+  }
+
+  if (!availabilityComplete) {
+    recommendations.push({
+      type: "notice",
+      title: "Complete your availability",
+      message: "You've entered availability for " + enteredDates.length +
+        " of the next 7 days. Fill in the remaining days before relying on schedule-specific suggestions.",
+      reason: "StudyOS won't assume that a blank day is available."
+    });
+  }
+
+  const ranked = [...relevantAssignments].sort(compareOpenTasks);
+  const largeAssignments = relevantAssignments
+    .filter(a => remainingMinutesOf(a) >= 120 && daysUntil(a.date) >= 1 && daysUntil(a.date) <= 7)
+    .sort(compareOpenTasks);
+
+  if (largeAssignments.length > 0) {
+    const assignment = largeAssignments[0];
+    const earlierAvailableDay = dates.find(date =>
+      date < assignment.date &&
+      Object.prototype.hasOwnProperty.call(availability, date) &&
+      availability[date] >= 0.5
+    );
+    const estimateHours = (remainingMinutesOf(assignment) / 60).toFixed(1);
+    recommendations.push({
+      type: "focus",
+      title: "Give a larger assignment an earlier start",
+      message: "Consider starting " + assignment.title + " before its " +
+        prettyDate(assignment.date) + " deadline. About " + estimateHours +
+        " hours remain, so splitting the work may make it easier to manage.",
+      reason: earlierAvailableDay
+        ? "You entered at least 30 minutes of availability on " + prettyDate(earlierAvailableDay) + "."
+        : "No earlier available day is currently recorded. Review your availability before choosing a session."
+    });
+  }
+
+  let plannedHoursByDate = {};
+  sessions.forEach(session => {
+    if (!isValidDateString(session.date) || !dates.includes(session.date)) return;
+    const minutes = Number(session.minutes);
+    if (!Number.isFinite(minutes) || minutes <= 0) return;
+    plannedHoursByDate[session.date] = (plannedHoursByDate[session.date] || 0) + minutes / 60;
+  });
+
+  if (availabilityComplete) {
+    const overloadedDays = dates.filter(date =>
+      (plannedHoursByDate[date] || 0) > availability[date] + 0.001
+    );
+    if (overloadedDays.length > 0) {
+      const details = overloadedDays.slice(0, 2).map(date =>
+        prettyDate(date) + " (" + (plannedHoursByDate[date] || 0).toFixed(1) +
+        " planned / " + availability[date].toFixed(1) + " available hours)"
+      ).join("; ");
+      recommendations.push({
+        type: "warning",
+        title: "Review sessions that exceed availability",
+        message: details + (overloadedDays.length > 2 ? "; and " + (overloadedDays.length - 2) + " more day(s)" : "") + ".",
+        reason: "StudyOS can compare session duration with daily availability, but sessions aren't linked to individual assignments."
+      });
+    } else {
+      const scheduledDates = dates.filter(date => (plannedHoursByDate[date] || 0) > 0);
+      const openDays = dates.filter(date =>
+        availability[date] >= 0.5 && (plannedHoursByDate[date] || 0) === 0
+      );
+      const hasThreeConsecutiveSessionDays = dates.some((date, index) => {
+        if (index > dates.length - 3) return false;
+        return [dates[index], dates[index + 1], dates[index + 2]]
+          .every(day => (plannedHoursByDate[day] || 0) > 0);
+      });
+      if (hasThreeConsecutiveSessionDays && openDays.length > 0) {
+        recommendations.push({
+          type: "suggestion",
+          title: "Consider spreading sessions across the week",
+          message: "You have sessions on at least three consecutive days and " +
+            prettyDate(openDays[0]) + " has at least 30 minutes of entered availability. " +
+            "Consider whether moving part of a session would give you more flexibility.",
+          reason: "This is optional; keep your existing schedule if the current arrangement works better."
+        });
+      }
+    }
+  }
+
+  if (availabilityComplete && estimatesComplete && relevantAssignments.length > 0) {
+    const difference = workloadHours - availableHours;
+    if (difference > 0.05) {
+      const focus = ranked[0];
+      recommendations.push({
+        type: "warning",
+        title: "Your estimated workload exceeds available time",
+        message: "You have about " + difference.toFixed(1) +
+          " more hours of estimated work than entered study availability over the next seven days.",
+        reason: focus
+          ? "Review " + focus.title + " first (" + priorityOf(focus) +
+            " priority, due " + prettyDate(focus.date) +
+            "). Consider whether lower-priority work or your availability estimate needs revisiting."
+          : "Review assignment priorities and whether your availability estimate needs revisiting."
+      });
+    } else {
+      const hasScheduleConflict = dates.some(date =>
+        (plannedHoursByDate[date] || 0) > availability[date] + 0.001
+      );
+      if (!hasScheduleConflict && largeAssignments.length === 0) {
+        recommendations.push({
+          type: "positive",
+          title: "Your current plan appears to fit",
+          message: "Your estimated workload does not exceed the availability you've entered.",
+          reason: "Keep some capacity unassigned for unexpected work. You don't need to fill every available hour."
+        });
+      }
+    }
+  }
+
+  if (recommendations.length === 0) {
+    recommendations.push({
+      type: "positive",
+      title: "Review your next priority",
+      message: "Start with " + ranked[0].title + ".",
+      reason: getPriorityReason(ranked[0]) + ". This uses the existing Start Here ranking; it does not change that ranking."
+    });
+  }
+
+  return recommendations;
+}
+
+function renderStudyRecommendations() {
+  const container = $("studyRecommendations");
+  if (!container) return;
+  container.replaceChildren();
+
+  getStudyRecommendations().forEach(recommendation => {
+    const card = node("article", "", "study-recommendation study-recommendation-" + recommendation.type);
+    card.append(node("h3", recommendation.title));
+    card.append(node("p", recommendation.message));
+    card.append(node("p", recommendation.reason, "study-recommendation-reason"));
+    container.append(card);
+  });
+}
+
 function render() {
   const open = assignments.filter(a => !a.done);
   const due = open.filter(a => a.date <= localDate(new Date()));
@@ -605,6 +791,7 @@ function render() {
   });
 
   renderAvailabilitySummary();
+  renderStudyRecommendations();
   renderCheckin();
 }
 
