@@ -9,7 +9,7 @@
 <body>
   <header>
     <div class="logo">Study<span>OS</span></div>
-    <small>Your semester, organized. · V3.9 (development)</small>
+    <small>Your semester, organized. · V4.0 (development)</small>
   </header>
 
   <main>
@@ -69,6 +69,18 @@
       </div>
       <div id="availabilityDays" class="availability-days"></div>
       <div id="workloadSummary" class="workload-summary" aria-live="polite"></div>
+    </section>
+
+    <section class="card study-recommendations-panel" aria-labelledby="recommendationsHeading">
+      <div class="workload-heading">
+        <div>
+          <p class="eyebrow">PLAN YOUR NEXT STEPS</p>
+          <h2 id="recommendationsHeading">Study recommendations</h2>
+        </div>
+      </div>
+      <p class="section-help">Suggestions based on your assignments, estimates, availability, and planned sessions. You stay in control of your schedule.</p>
+      <div id="studyRecommendations" class="study-recommendations" aria-live="polite"></div>
+      <p class="meta">Recommendations are estimates, not automatic schedule changes. Review your commitments before changing your plan.</p>
     </section>
 
     <div class="layout">
@@ -211,7 +223,7 @@
   </dialog>
 
   <div id="saveNotice" class="save-notice" role="status" aria-live="polite" hidden></div>
-  <footer>StudyOS V3.9 (development) · Your work is saved in this browser.</footer>
+  <footer>StudyOS V4.0 (development) · Your work is saved in this browser.</footer>
   <script src="script.js"></script>
 </body>
 </html>
