@@ -1,4 +1,4 @@
-# StudyOS — V3.9 (development)
+# StudyOS — V4.0 (development)
 
 This branch builds on the V3.8 workload-versus-available-time feature with faster daily availability entry. V3.7.1 release notes are retained below for reference.
 
@@ -93,3 +93,34 @@ The recommendation weights are an initial, transparent experiment—not a guaran
 7. Refresh and confirm both daily values and the saved typical value persist.
 8. Confirm the workload comparison still handles incomplete availability, missing assignment estimates, overdue assignments, completed assignments, and assignments outside the seven-day window.
 9. Confirm existing assignments, custom estimates, study sessions, and Daily Check-in still work.
+
+
+## V4.0 — Availability-aware study recommendations (in development)
+
+- Adds a rule-based Study Recommendations section without changing the existing Start Here ranking.
+- Uses unfinished assignments due within the next seven days, their deadlines, priority, and remaining-time estimates.
+- Identifies larger assignments that may benefit from an earlier start.
+- Compares the seven daily availability values with estimated workload when all required values are present.
+- Compares planned session duration with entered availability for each day.
+- Suggests reviewing session distribution when sessions occupy at least three consecutive days and another day has entered capacity.
+- Recommends preserving spare capacity when estimated workload fits available time.
+- Does not create, move, or delete sessions; students decide whether to follow suggestions.
+- Does not assume blank availability means free time, or that scheduled sessions have been completed.
+- Existing localStorage keys and stored assignment/session records remain unchanged.
+
+## V4.0 manual checks before release
+
+1. Confirm the recommendation section appears and updates after adding, editing, completing, or deleting an assignment.
+2. Confirm completed assignments are excluded.
+3. Confirm a large assignment due within seven days can receive an earlier-start suggestion.
+4. Confirm missing estimates produce a warning and suppress a complete workload-versus-availability conclusion.
+5. Confirm incomplete availability is identified and blank days are never treated as available.
+6. Confirm a complete workload comparison reports a shortfall when estimated workload exceeds availability.
+7. Confirm a manageable workload receives a no-change / preserve-capacity recommendation.
+8. Confirm sessions exceeding entered daily availability are flagged.
+9. Confirm consecutive study-session days plus an available unscheduled day can produce an optional distribution suggestion.
+10. Confirm no recommendation creates, moves, or deletes a session.
+11. Confirm changing availability or sessions refreshes recommendations.
+12. Confirm existing assignments, custom estimates, sessions, availability, and Daily Check-in data survive refresh.
+13. Confirm existing Start Here ordering and scoring remain unchanged.
+14. Confirm the interface remains usable on a narrow mobile screen.

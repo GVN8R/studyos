@@ -327,3 +327,26 @@ footer { text-align: center; padding: 30px 15px; color: var(--muted); font-size:
   .availability-quick-controls { align-items: stretch; flex-direction: column; }
   .availability-quick-controls button { width: 100%; }
 }
+
+
+/* V4.0 availability-aware study recommendations */
+.study-recommendations-panel { margin: 0 0 20px; }
+.study-recommendations { display: grid; gap: 10px; }
+.study-recommendation {
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: #fafaff;
+  min-width: 0;
+}
+.study-recommendation h3 { margin: 0 0 5px; font-size: 15px; }
+.study-recommendation p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.study-recommendation .study-recommendation-reason {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.study-recommendation-warning { border-left-color: #b7791f; background: #fffaf0; }
+.study-recommendation-positive { border-left-color: var(--green); background: #f3fbf6; }
+.study-recommendation-notice { border-left-color: #64748b; background: #f8fafc; }
